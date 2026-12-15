@@ -1,37 +1,50 @@
-import React, { useRef } from "react";
+import React, { useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCourses } from "../../hooks/useCourses";
+
+const FALLBACK_COURSES = [
+  {
+    id: 0,
+    title: "Complete web development course",
+    image:
+      "https://images.unsplash.com/photo-1587620962725-abab7fe55159?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    id: 1,
+    title: "The Ultimate Python Bootcamp: Learn by Building 50 Projects",
+    image:
+      "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    id: 2,
+    title: "Full stack generative and Agentic AI with python",
+    image:
+      "https://images.unsplash.com/photo-1677442136019-21780efad99a?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    id: 3,
+    title: "Node.js and microservices architecture masterclass",
+    image:
+      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    id: 4,
+    title: "Next.js full stack production application roadmap",
+    image:
+      "https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?q=80&w=800&auto=format&fit=crop",
+  },
+];
 
 export default function CoursesCarouselSection() {
   const scrollContainerRef = useRef(null);
+  const { courses: apiCourses, getCourses } = useCourses();
 
-  const courses = [
-    {
-      id: 0,
-      title: "Complete web development course",
-      image: "https://images.unsplash.com/photo-1587620962725-abab7fe55159?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 1,
-      title: "The Ultimate Python Bootcamp: Learn by Building 50 Projects",
-      image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 2,
-      title: "Full stack generative and Agentic AI with python",
-      image: "https://images.unsplash.com/photo-1677442136019-21780efad99a?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 3,
-      title: "Node.js and microservices architecture masterclass",
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 4,
-      title: "Next.js full stack production application roadmap",
-      image: "https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?q=80&w=800&auto=format&fit=crop"
-    }
-  ];
+  useEffect(() => {
+    getCourses();
+  }, [getCourses]);
+
+  const courses = apiCourses.length > 0 ? apiCourses : FALLBACK_COURSES;
 
   const handleScroll = (direction) => {
     if (scrollContainerRef.current) {
@@ -88,7 +101,7 @@ export default function CoursesCarouselSection() {
         >
           {courses.map((course) => (
             <Link
-              to="/cohorts"
+              to={course.slug ? `/course/${course.slug}` : "/cohorts"}
               key={course.id}
               className="flex-none w-[280px] sm:w-[340px] snap-start group cursor-pointer"
             >

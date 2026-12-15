@@ -13,6 +13,7 @@ import AdminContactInquiries from "../components/admin/AdminContactInquiries";
 import AdminStories from "../components/admin/AdminStories";
 import AdminFaq from "../components/admin/AdminFaq";
 import AdminStudents from "../components/admin/AdminStudents";
+import AdminTrending from "../components/admin/AdminTrending";
 
 export default function AdminPage({ user, onLogout }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -49,6 +50,8 @@ export default function AdminPage({ user, onLogout }) {
           {activeTab === "dashboard" && (
             <AdminDashboard onTabChange={handleTabChange} />
           )}
+
+          {activeTab === "trending" && <AdminTrending />}
 
           {activeTab === "courses" && (
             <AdminCourses onTabChange={handleTabChange} />

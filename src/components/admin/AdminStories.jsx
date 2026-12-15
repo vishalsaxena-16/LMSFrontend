@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { PlusCircle, Star, Trash2 } from "lucide-react";
-import { INITIAL_STORIES } from "../../data/adminData";
+import { useStories } from "../../hooks/useStories";
 
 const INITIAL_STORY_FORM = {
   name: "",
@@ -10,9 +10,13 @@ const INITIAL_STORY_FORM = {
 };
 
 export default function AdminStories() {
-  const [stories, setStories] = useState(INITIAL_STORIES);
+  const { stories, loading, getStories, addStory, removeStory } = useStories();
   const [isAdding, setIsAdding] = useState(false);
   const [formData, setFormData] = useState(INITIAL_STORY_FORM);
+
+  useEffect(() => {
+    getStories();
+  }, [getStories]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -22,22 +26,21 @@ export default function AdminStories() {
     }));
   };
 
-  const handleAddStory = (e) => {
+  const handleAddStory = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.quote.trim()) return;
 
-    const newStory = {
-      id: Date.now(),
-      ...formData
-    };
-
-    setStories([newStory, ...stories]);
-    setFormData(INITIAL_STORY_FORM);
-    setIsAdding(false);
+    const success = await addStory(formData);
+    if (success) {
+      setFormData(INITIAL_STORY_FORM);
+      setIsAdding(false);
+    }
   };
 
-  const handleDeleteStory = (id) => {
-    setStories((prev) => prev.filter((item) => item.id !== id));
+  const handleDeleteStory = async (id) => {
+    if (window.confirm("Are you sure you want to delete this story?")) {
+      await removeStory(id);
+    }
   };
 
   return (
@@ -152,8 +155,15 @@ export default function AdminStories() {
       )}
 
       {/* Stories Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {stories.map((story) => (
+      {loading && stories.length === 0 ? (
+        <p className="text-xs text-gray-400">Loading success stories...</p>
+      ) : stories.length === 0 ? (
+        <p className="text-xs text-gray-400">
+          No stories found in database yet. Click "Add New Story" to create one.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {stories.map((story) => (
           <div
             key={story.id}
             className="bg-[#0e0e12] border border-white/10 rounded-2xl p-5 shadow-lg flex flex-col justify-between hover:border-orange-500/30 transition-all group"
@@ -197,7 +207,8 @@ export default function AdminStories() {
             </div>
           </div>
         ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

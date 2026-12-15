@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { PlusCircle, Trash2, HelpCircle, ChevronDown } from "lucide-react";
-import { INITIAL_FAQS } from "../../data/adminData";
+import { useFaqs } from "../../hooks/useFaqs";
 
 const INITIAL_FAQ_FORM = {
   question: "",
@@ -8,33 +8,39 @@ const INITIAL_FAQ_FORM = {
 };
 
 export default function AdminFaq() {
-  const [faqs, setFaqs] = useState(INITIAL_FAQS);
+  const { faqs, loading, getFaqs, addFaq, removeFaq } = useFaqs();
   const [isAdding, setIsAdding] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [formData, setFormData] = useState(INITIAL_FAQ_FORM);
+
+  useEffect(() => {
+    getFaqs();
+  }, [getFaqs]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAddFaq = (e) => {
+  const handleAddFaq = async (e) => {
     e.preventDefault();
     if (!formData.question.trim() || !formData.answer.trim()) return;
 
-    const newFaq = {
-      id: Date.now(),
+    const success = await addFaq({
       question: formData.question.trim(),
-      answer: formData.answer.trim()
-    };
+      answer: formData.answer.trim(),
+    });
 
-    setFaqs((prev) => [...prev, newFaq]);
-    setFormData(INITIAL_FAQ_FORM);
-    setIsAdding(false);
+    if (success) {
+      setFormData(INITIAL_FAQ_FORM);
+      setIsAdding(false);
+    }
   };
 
-  const handleDeleteFaq = (id) => {
-    setFaqs((prev) => prev.filter((item) => item.id !== id));
+  const handleDeleteFaq = async (id) => {
+    if (window.confirm("Are you sure you want to delete this FAQ?")) {
+      await removeFaq(id);
+    }
   };
 
   const toggleAccordion = (id) => {
@@ -123,8 +129,15 @@ export default function AdminFaq() {
       )}
 
       {/* FAQ Accordion List */}
-      <div className="space-y-3">
-        {faqs.map((faq) => {
+      {loading && faqs.length === 0 ? (
+        <p className="text-xs text-gray-400">Loading FAQs...</p>
+      ) : faqs.length === 0 ? (
+        <p className="text-xs text-gray-400">
+          No FAQs found in database yet. Click "Add FAQ Question" to create one.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {faqs.map((faq) => {
           const isOpen = openId === faq.id;
           return (
             <div
@@ -168,7 +181,8 @@ export default function AdminFaq() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

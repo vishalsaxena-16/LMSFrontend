@@ -16,7 +16,8 @@ import {
   Lightbulb,
   MessageCircle,
   LogOut,
-  ExternalLink
+  ExternalLink,
+  Flame
 } from "lucide-react";
 
 export default function AdminSidebar({ activeTab, onTabChange, user, onLogout }) {
@@ -33,7 +34,8 @@ export default function AdminSidebar({ activeTab, onTabChange, user, onLogout })
     {
       group: "Overview",
       items: [
-        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard }
+        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { id: "trending", label: "Trending Section", icon: Flame }
       ]
     },
     {

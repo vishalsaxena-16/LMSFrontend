@@ -1,36 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
+import { useFaqs } from "../../hooks/useFaqs";
+
+const FALLBACK_FAQS = [
+  {
+    question: "Language and Prerequisites?",
+    answer:
+      "The cohort is taught in a friendly mix of Hinglish (Hindi + English) so you can grasp complex architectural concepts effortlessly. Basic problem-solving or introductory programming in any language is helpful, but we cover foundational concepts from the ground up.",
+  },
+  {
+    question: "Will I get recordings if I miss a class?",
+    answer:
+      "Yes, absolutely! Every live session is recorded in 1080p HD and made available on your student dashboard within a few hours, along with source code repositories, class notes, and reference materials.",
+  },
+  {
+    question: "How long will I have access to the course content?",
+    answer:
+      "You get lifetime access to all lecture recordings, assignments, architectural diagrams, project repositories, and future curriculum additions without any recurring fees.",
+  },
+];
 
 export default function FaqSection() {
+  const { faqs: apiFaqs, getFaqs } = useFaqs();
   const [openIndex, setOpenIndex] = useState(null);
 
-  const faqs = [
-    {
-      question: "Language and Prerequisites?",
-      answer:
-        "The cohort is taught in a friendly mix of Hinglish (Hindi + English) so you can grasp complex architectural concepts effortlessly. Basic problem-solving or introductory programming in any language is helpful, but we cover foundational concepts from the ground up."
-    },
-    {
-      question: "Will I get recordings if I miss a class?",
-      answer:
-        "Yes, absolutely! Every live session is recorded in 1080p HD and made available on your student dashboard within a few hours, along with source code repositories, class notes, and reference materials."
-    },
-    {
-      question: "How long will I have access to the course content?",
-      answer:
-        "You get lifetime access to all lecture recordings, assignments, architectural diagrams, project repositories, and future curriculum additions without any recurring fees."
-    },
-    {
-      question: "What is TECHx and community?",
-      answer:
-        "TECHx is our custom AI-powered interactive learning & code assistant available 24/7 to help you debug errors, optimize queries, and review your code. You also get access to our private Discord developer community for peer collaboration and live mentor doubt clearing."
-    },
-    {
-      question: "What projects will I build?",
-      answer:
-        "You will build 5+ production-grade applications including an end-to-end full stack platform, distributed microservices with Kafka, Redis caching pipelines, secure OAuth2/JWT auth systems, and live cloud deployments with Docker & AWS."
-    }
-  ];
+  useEffect(() => {
+    getFaqs();
+  }, [getFaqs]);
+
+  const faqs = apiFaqs.length > 0 ? apiFaqs : FALLBACK_FAQS;
 
   const toggleFaq = (index) => {
     setOpenIndex((prev) => (prev === index ? null : index));
